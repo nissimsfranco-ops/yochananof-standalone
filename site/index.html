@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Yochananof · Standalone</title>
+<meta name="description" content="Our Yochananof shopping list, shared by the whole family.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#173f8a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yochananof">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/icon-192.png">
+<meta property="og:title" content="Yochananof · Shopping list">
+<meta property="og:image" content="/icons/icon-512.png">
+<link rel="stylesheet" href="/styles.css">
+<script src="/config.js"></script>
+<style>
+header.top .brand { gap: 6px; flex-wrap: nowrap; }
+header.top .titles { min-width: 0; flex: 1 1 auto; }
+header.top .titles h1 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header.top .dbtn { padding: 5px 8px; font-size: 12px; white-space: nowrap; }
+header.top .sync { padding: 5px 7px; font-size: 11.5px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">✓</div>
+    <div class="titles">
+      <h1>Yochananof</h1>
+      <div class="sub"><span id="count">0 items</span></div>
+    </div>
+    <a id="cmpBtn" class="dbtn cmpbtn" href="/compare" title="Compare prices: Yochananof online & branch, Rami Levy online & branch">Compare</a>
+    <button id="detailsBtn" class="dbtn" type="button" aria-pressed="false" title="Show products, pictures and prices">Details</button>
+    <button id="yOrdBtn" class="dbtn" type="button" title="Populate Yochananof cart & update online prices">🛒 Order</button>
+    <button id="sync" class="sync" type="button" aria-live="polite" title="Sync status"><span class="dot"></span><span class="label">Synced</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <button id="brBtn" class="brstrip" type="button" hidden><span>🛍 Yochananof branch <span id="brCount" class="bbadge">0</span></span><span id="brSum" class="brsum"></span></button>
+  <button id="rbBtn" class="brstrip rlstrip" type="button" hidden><span>🛒 Rami Levy branch <span id="rbCount" class="bbadge">0</span></span><span id="rbSum" class="brsum"></span></button>
+  <div id="est" class="est" hidden><span>Estimated <b id="estTotal">₪0</b></span><span id="estHint" class="esthint">minimum order ₪250</span></div>
+  <section id="list" aria-label="To buy"></section>
+  <div id="empty" class="empty" hidden>
+    <div class="big">🛒</div>
+    <p>Nothing on the list.</p>
+    <p class="hint">Type below to add. Try “milk” or “<span dir="rtl" lang="he">חלב</span>”.<br>Or tap 🎤 and say them.</p>
+  </div>
+  <section id="lastOrder" class="bought lastorder" hidden>
+    <div class="bought-head">
+      <button id="lastToggle" type="button" class="bought-toggle" aria-expanded="false"><span class="chev">▸</span> Last order <span id="lastCount" class="pill">0</span></button>
+      <button id="repeatLast" type="button" class="link">↺ Repeat last order</button>
+    </div>
+    <div id="lastList" class="bought-list" hidden></div>
+  </section>
+  <section id="master" class="bought lastorder masterlist" hidden>
+    <div class="bought-head">
+      <button id="masterToggle" type="button" class="bought-toggle" aria-expanded="false"><span class="chev">▸</span> Master list <span id="masterCount" class="pill">0</span></button>
+      <span class="mhint">everything we've ordered</span>
+    </div>
+    <div id="masterList" class="bought-list" hidden></div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button id="toastUndo" type="button">Undo</button></div>
+
+<footer class="composer">
+  <div id="mstrip" class="mstrip" aria-label="Choose the product" hidden></div>
+  <div id="sugg" class="sugg" aria-label="Suggestions"></div>
+  <form id="addForm" autocomplete="off">
+    <button id="newPri" type="button" class="pri-btn" aria-label="Priority for new item: Low" data-pri="1"><span class="pdot"></span></button>
+    <input id="addInput" type="text" dir="auto" enterkeyhint="done" placeholder="Add item / הוסף" aria-label="Add item" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button id="addBtn" type="submit" class="add-btn" aria-label="Add">+</button>
+  </form>
+</footer>
+
+<dialog id="sheet" class="sheet">
+  <form method="dialog" id="sheetForm">
+    <div class="grab"></div>
+    <input id="eName" type="text" dir="auto" class="e-name" aria-label="Item name">
+    <div class="row">
+      <span class="lbl">Quantity</span>
+      <div class="stepper"><button type="button" id="qMinus" aria-label="Less">−</button><span id="eQty">1</span><button type="button" id="qPlus" aria-label="More">+</button></div>
+    </div>
+    <div class="row col">
+      <span class="lbl">Priority</span>
+      <div class="pris">
+        <button type="button" data-p="3" class="p3">High</button>
+        <button type="button" data-p="1" class="p1">Low</button>
+      </div>
+    </div>
+    <input id="eNote" type="text" dir="auto" class="e-note" placeholder="Note (brand, size…)" aria-label="Note">
+    <div class="eprod"><div id="eProdCard" class="eprod-card"></div>
+      <div class="eprod-acts"><button type="button" id="eProd" class="link prod">Change product</button><button type="button" id="eForget" class="link danger" hidden>Forget nickname</button></div></div>
+    <div class="sheet-actions">
+      <button type="button" id="eDelete" class="link danger">Delete</button>
+      <button type="submit" id="eDone" class="primary">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pick" class="sheet pick">
+  <div class="pick-head">
+    <div class="grab"></div>
+    <div class="pick-title" id="pickTitle" tabindex="-1" autofocus>Which product is “<span id="pickFor" dir="auto"></span>”?</div>
+    <div class="pick-sub">Pick once — the app remembers it on both phones</div>
+  </div>
+  <div class="pick-tools"><button type="button" id="pickSort" class="psort" aria-pressed="false">Sort: cheapest per unit</button></div>
+  <div id="pickList" class="pick-list" role="list"></div>
+  <form id="pickForm" class="pick-search" autocomplete="off"><input id="pickQ" type="search" dir="auto" enterkeyhint="search" placeholder="Search other products / חיפוש" aria-label="Search products" autocomplete="off" autocorrect="off" spellcheck="false"></form>
+  <div class="pick-actions"><button type="button" id="pickKeep" class="link danger" hidden>Forget nickname</button><button type="button" id="pickClose" class="primary">Close</button></div>
+</dialog>
+
+<dialog id="brSheet" class="sheet fillsheet brsheet">
+  <div class="fill-in">
+    <div class="grab"></div>
+    <div class="fill-title" tabindex="-1" autofocus>Yochananof branch <span lang="he" dir="rtl">· יוחננוף בסניף</span></div>
+    <div id="brSub" class="fill-note"></div>
+    <div id="brList" class="brlist"></div>
+    <div id="brTot" class="brtot"></div>
+    <div class="sheet-actions"><button type="button" id="brClear" class="link danger">Clear</button><button type="button" id="brClose" class="link">Close</button></div>
+  </div>
+</dialog>
+
+<dialog id="rbSheet" class="sheet fillsheet brsheet">
+  <div class="fill-in">
+    <div class="grab"></div>
+    <div class="fill-title" tabindex="-1" autofocus>Rami Levy branch <span lang="he" dir="rtl">· רמי לוי בסניף</span></div>
+    <div id="rbSub" class="fill-note"></div>
+    <div id="rbList" class="brlist"></div>
+    <div id="rbTot" class="brtot"></div>
+    <div class="sheet-actions"><button type="button" id="rbClear" class="link danger">Clear</button><button type="button" id="rbClose" class="link">Close</button></div>
+  </div>
+</dialog>
+
+<script src="/app.js"></script>
+
+<div id="yOrdModal" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.58);display:none;align-items:flex-end;justify-content:center">
+  <div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:20px 20px 0 0;max-width:500px;width:100%;max-height:88vh;overflow:auto;padding:18px 16px 26px;box-shadow:0 -10px 36px rgba(0,0,0,.32);font-family:system-ui,-apple-system,sans-serif">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div>
+        <strong style="font-size:17px">Start Yochananof Order</strong>
+        <div id="ySubLine" style="font-size:12px;opacity:.72;margin-top:2px">Mishor Adumim Pickup</div>
+      </div>
+      <button id="yOrdClose" type="button" style="border:none;background:none;font-size:22px;cursor:pointer;color:inherit;padding:2px 6px">✕</button>
+    </div>
+
+    <!-- Step A: Sign in (ONLY shown when not signed in) -->
+    <div id="yAuthView" hidden style="padding:12px;border-radius:14px;background:rgba(23,63,138,.07);margin-bottom:8px">
+      <div style="font-size:13.5px;font-weight:600;margin-bottom:8px">Sign in to Yochananof once to start</div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="yPhoneIn" type="tel" placeholder="05XXXXXXXX" style="flex:1;padding:10px 11px;border-radius:10px;border:1px solid #cbd5e1;background:var(--card,#fff);color:inherit;font-size:15px">
+        <button id="ySendOtpBtn" type="button" style="background:#173f8a;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap">Send SMS</button>
+      </div>
+      <div id="yOtpRow" hidden style="display:none;gap:8px">
+        <input id="yOtpIn" type="text" inputmode="numeric" placeholder="6-digit SMS code" style="flex:1;padding:10px 11px;border-radius:10px;border:1px solid #cbd5e1;background:var(--card,#fff);color:inherit;font-size:15px">
+        <button id="yVerifyOtpBtn" type="button" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13.5px;cursor:pointer">Sign in</button>
+      </div>
+      <div id="yAuthMsg" style="font-size:12.5px;margin-top:7px"></div>
+    </div>
+
+    <!-- Step B: Seamless Order View (shown once signed in) -->
+    <div id="yOrderView" hidden>
+      <div id="yOrdSum" style="padding:10px 12px;border-radius:12px;background:rgba(23,63,138,.07);font-size:13.5px;line-height:1.45;margin-bottom:12px">Loading your list…</div>
+
+      <div style="margin-bottom:12px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px">1. Choose Mishor Adumim pickup slot</div>
+        <div id="ySlotsArea" style="font-size:12.5px;max-height:190px;overflow:auto">Loading available slots…</div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.85;margin-bottom:12px;cursor:pointer">
+        <input id="yClearFirst" type="checkbox" checked> Replace any old items in my Yochananof cart
+      </label>
+
+      <button id="yGoOrderBtn" type="button" style="width:100%;background:#173f8a;color:#fff;border:none;border-radius:13px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer">🛒 Populate Cart &amp; Reserve Slot</button>
+
+      <!-- v3.31: link to Yochananof checkout, shown as soon as a pickup slot is chosen -->
+      <div id="yPayNow" hidden style="margin-top:10px">
+        <a href="https://yochananof.co.il/?openPopups=cart" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0f766e;color:#fff;text-decoration:none;border-radius:11px;padding:12px 14px;font-weight:700;font-size:14.5px">Open Yochananof to Pay ↗</a>
+        <div style="font-size:12px;opacity:.75;margin-top:5px;text-align:center">Tap the blue button first so your cart and slot are filled.</div>
+      </div>
+
+      <!-- Progress / Error -->
+      <div id="yFillMsg" style="font-size:13px;line-height:1.45;margin-top:10px;font-weight:600"></div>
+
+      <!-- Post-fill seamless handoff to checkout -->
+      <div id="yDoneBox" hidden style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(15,118,110,.1);border:1px solid rgba(15,118,110,.3)">
+        <div id="yDoneText" style="font-size:13.5px;font-weight:700;color:#0f766e;margin-bottom:10px"></div>
+        <a href="https://yochananof.co.il/?openPopups=cart" target="_blank" rel="noopener" style="display:block;text-align:center;background:#0f766e;color:#fff;text-decoration:none;border-radius:11px;padding:12px 14px;font-weight:700;font-size:14.5px;margin-bottom:8px">Open Yochananof to Pay ↗</a>
+        <button id="yMarkOrdBtn" type="button" style="width:100%;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer">✓ Done paying? Move items to Last Order</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px solid rgba(128,128,128,.16);font-size:12px;opacity:.72">
+        <span id="yUserTag">Signed in</span>
+        <button id="yLogoutBtn" type="button" style="border:none;background:none;color:#b91c1c;font-size:12px;font-weight:600;cursor:pointer;padding:0">Switch account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/yochananof-order.js" defer></script>
+</body>
+</html>

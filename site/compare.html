@@ -1,0 +1,259 @@
+<!doctype html>
+<!-- v3.19 (Nov 10): either/or scenarios A (online + Yochananof branch) / B (online + Rami Levy branch) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compare prices · Yochananof</title>
+<meta name="theme-color" content="#173f8a">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script src="/config.js"></script>
+<style>
+:root{--brand:#173f8a;--bg:#f4f6fa;--card:#fff;--ink:#141a26;--mute:#667085;--line:#e4e8f0;--good:#127a3e;--goodbg:#e3f6ea;--warn:#a15c00;--warnbg:#fff3df;--na:#9aa3b2}
+@media (prefers-color-scheme:dark){:root{--brand:#5b8cff;--bg:#0f1420;--card:#171e2d;--ink:#e8ecf4;--mute:#9aa6bd;--line:#273248;--good:#4ade80;--goodbg:#12301f;--warn:#fbbf24;--warnbg:#33270f;--na:#5d6880}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header a{color:#fff;text-decoration:none;font-size:15px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.16)}
+header h1{font-size:18px;margin:0;flex:1}
+main{max-width:640px;margin:0 auto;padding:12px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:inherit;padding:8px;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.card h2{font-size:16px;margin:0 0 6px}
+.big{font-size:22px;font-weight:700}
+.good{color:var(--good)} .mute{color:var(--mute)} .small{font-size:13px}
+.rec{background:var(--goodbg);border-color:transparent}
+.warnline{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 8px;margin-top:8px;font-size:13px}
+.mv{margin:6px 0 0;padding:0;list-style:none}
+.mv li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px dashed rgba(0,0,0,.08)}
+.mv li:first-child{border-top:0}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.th,.tr{display:grid;grid-template-columns:1fr repeat(4,54px);gap:3px;align-items:center;padding:8px 8px}
+.th span{line-height:1.15}
+.p.best{background:var(--goodbg);border-radius:6px;padding:2px 3px;margin:-2px -3px}
+.sumcard .sl{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.sumcard .sl b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec.rlrec{background:#fdecee}
+@media (prefers-color-scheme:dark){.rec.rlrec{background:#3a1820}}
+.rlrec .mvbtn{border-color:#c8102e;color:#c8102e}
+.rlrec .mvall{background:#c8102e}
+.t-rb{background:#fdecee;color:#a00d25;font-weight:600}
+.blink.rlb .badge{background:#c8102e}
+.th{font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid var(--line);position:sticky;top:0}
+.th span,.p{text-align:right}
+.tr{border-top:1px solid var(--line)}
+.tr:first-of-type{border-top:0}
+.nm b{display:block;font-weight:600;font-size:14.5px}
+.nm .pn{font-size:12px;color:var(--mute)}
+.nm .q{display:block;font-size:12px;color:var(--mute)}
+.nm .pn{display:block}
+.p{font-variant-numeric:tabular-nums;font-size:13.5px}
+.p .u{display:block;font-size:10.5px;color:var(--mute)}
+.p.best{color:var(--good);font-weight:700}
+.p.na{color:var(--na);font-size:12px}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;margin:3px 4px 0 0}
+.t-move{background:var(--goodbg);color:var(--good);font-weight:600}
+.t-sub{background:var(--warnbg);color:var(--warn)}
+.t-promo{background:rgba(91,140,255,.15);color:var(--brand)}
+.foot{font-size:12px;color:var(--mute);margin:12px 2px;line-height:1.45}
+.btn{display:block;width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:11px;border-radius:12px;margin-top:10px}
+.load{padding:40px 10px;text-align:center;color:var(--mute)}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s 1s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.mvb{display:flex;align-items:center;gap:8px}
+.mvbtn{border:1px solid var(--good);background:var(--card);color:var(--good);font:inherit;font-size:12px;font-weight:700;padding:5px 8px;border-radius:999px;line-height:1.15;max-width:138px;font-size:11.5px}
+.mvbtn:disabled{opacity:.5}
+.mvall{display:block;width:100%;border:0;background:var(--good);color:#fff;font:inherit;font-weight:700;padding:11px;border-radius:12px;margin-top:10px}
+.blink{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink);font-weight:600}
+.blink .badge{background:var(--good);color:#fff;border-radius:999px;padding:1px 8px;font-size:12.5px;margin-left:6px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:#1d2433;color:#fff;border-radius:14px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:9}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:#8fb3ff;font:inherit;font-weight:700}
+.err{color:#b42318}
+.scg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+.scn{border:1.5px solid var(--line);border-radius:12px;padding:8px;position:relative;min-width:0}
+.scn .sh{font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:2px;padding-right:2px}
+.scn.win{border-color:var(--good);background:var(--goodbg)}
+.scn .wtag{position:absolute;top:-9px;right:8px;background:var(--good);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
+.scn .warnline{font-size:12px;padding:4px 6px}
+.winline{font-weight:700;color:var(--good);margin:2px 0 8px}
+.onenote{background:var(--warnbg);color:var(--warn);font-size:14px}
+</style>
+</head>
+<body>
+<header><a id="back" href="/">‹ List</a><h1>Compare prices</h1></header>
+<main>
+  <div class="seg" role="group" aria-label="Which order"><button id="wActive" type="button">This order</button><button id="wLast" type="button">Last order</button></div>
+  <div id="blWrap"></div>
+  <div id="out"><div class="load"><span class="spin"></span>Getting today's prices…</div></div>
+</main>
+<div id="toast" class="toast" hidden><span id="toastText"></span><button id="toastUndo" type="button">Undo</button></div>
+<script>
+(function(){
+  var CFG = self.STORE || { key: "yochananof", defaultList: "family" };
+  var qs = new URLSearchParams(location.search);
+  var LIST = ((qs.get("list") || localStorage.getItem(CFG.key + ":list") || CFG.defaultList).toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40)) || CFG.defaultList;
+  document.getElementById("back").href = "/?list=" + encodeURIComponent(LIST);
+  var which = qs.get("which") || "auto";
+  var out = document.getElementById("out");
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function m(x){ return x == null ? "" : "₪" + (Math.round(x * 100) / 100).toFixed(2); }
+  function q(r){ return r.unit === "kg" ? (r.qty + " kg") : ("× " + r.qty); }
+  function when(ms){ if (!ms) return ""; var d = new Date(ms); return d.toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem" }); }
+  function seg(){ document.getElementById("wActive").setAttribute("aria-pressed", String(which !== "last")); document.getElementById("wLast").setAttribute("aria-pressed", String(which === "last")); }
+  function cell(o, best, sub){
+    if (!o || o.total == null) return '<div class="p na">n/a</div>';
+    var unit = o.price != null ? '<span class="u">' + m(o.price) + (sub ? "" : "") + '</span>' : "";
+    return '<div class="p' + (best ? " best" : "") + '">' + m(o.total) + unit + '</div>';
+  }
+  function render(d){
+    if (d.counts) {
+      document.getElementById("wActive").textContent = "This order (" + d.counts.active + ")";
+      document.getElementById("wLast").textContent = "Last order (" + d.counts.last + ")";
+    }
+    which = d.use; seg();
+    var h = "";
+    var rows = d.rows || [];
+    if (!rows.length) { out.innerHTML = '<div class="card">Nothing on this order yet.</div>'; return; }
+    var rec = d.rec, byId = {}; rows.forEach(function(r){ byId[r.id] = r; });
+    var rbName = (d.rl_branch && d.rl_branch.name) || "Rami Levy branch";
+    var canMove = d.use === "active";
+    // 0) v3.19: EITHER/OR — the online order plus ONE branch. A = Yochananof branch, B = Rami Levy branch.
+    var rr = d.rec_rb || { move: [], save: 0, warn: [] }, sc = d.scenarios;
+    if (sc && (d.sources.branch.ok || (d.sources.rb && d.sources.rb.ok))) {
+      var scol = function(x, L, name, ok, cls){
+        if (!ok) return '<div class="scn ' + cls + '"><div class="sh">' + L + ' · Online + ' + esc(name) + '</div><div class="mute">n/a</div></div>';
+        var win = sc.winner === (L === "A" ? "a" : "b");
+        return '<div class="scn ' + cls + (win ? ' win' : '') + '">' + (win ? '<div class="wtag">✓ Cheaper</div>' : '')
+          + '<div class="sh">' + L + ' · Online + ' + esc(name) + '</div>'
+          + '<div class="big">' + m(x.total) + '</div>'
+          + '<div class="' + (x.save > 0 ? 'good' : 'mute') + '"><b>' + (x.save > 0 ? 'Save ' + m(x.save) : 'No saving') + '</b></div>'
+          + '<div class="small mute">' + x.n + ' item' + (x.n === 1 ? '' : 's') + ' at the branch (' + m(x.branch_items) + ')</div>'
+          + '<div class="small mute">Online order: ' + m(x.online_after) + (x.fee ? ' + ' + m(x.fee) + ' fee' : '') + '</div>'
+          + (x.under_min ? '<div class="warnline">Online order under the ₪' + x.min_order + ' minimum</div>' : '')
+          + '</div>';
+      };
+      var wl = sc.winner === "b" ? "Rami Levy branch saves " + m(sc.by) + " more" : sc.winner === "a" ? "Yochananof branch saves " + m(sc.by) + " more" : "A and B cost the same";
+      h += '<div class="card sumcard"><h2>Online order + one branch</h2>'
+        + '<div class="scg">' + scol(sc.a, "A", "Yochananof branch", d.sources.branch.ok, "sa") + scol(sc.b, "B", "Rami Levy branch", d.sources.rb && d.sources.rb.ok, "sb") + '</div>'
+        + '<div class="winline">' + wl + '</div>'
+        + '<div class="sl"><span>All online at Yochananof</span><b>' + m(sc.a.all_online) + '</b></div>'
+        + (d.sources.rl.ok && d.rl.total != null ? '<div class="sl"><span>Rami Levy online, delivered <span class="mute small">(' + d.rl.n + ' of ' + d.rl.of + ' items)</span></span><b>' + m(d.rl.total) + '</b></div>' : '')
+        + '<div class="small mute" style="margin-top:4px">Each option: the Yochananof online pick-up order, with every item that\'s cheaper at that one branch bought there instead. You do one branch, not both.</div>'
+        + '</div>';
+    }
+    // 1) branch recommendations: Yochananof branch, then Rami Levy branch
+    function recCard(rc, key, title, store, btn, cls){
+      var s = "";
+      if (rc.move.length) {
+        s += '<div class="card rec ' + cls + '"><h2>' + title + '</h2><div class="big good">Save ' + m(rc.save) + '</div>'
+          + '<div class="small mute">Cheaper at ' + esc(store) + ' than online: take these ' + rc.move.length + ' off the online order' + (canMove ? ' — “Move” puts them on the ' + esc(btn) + ' list' : '') + ':</div><ul class="mv">';
+        rc.move.forEach(function(id){ var r = byId[id], o = r[key] || {}; s += '<li><span><bdi>' + esc(r.line) + '</bdi> <span class="mute small" dir="ltr">' + q(r) + '</span>' + (o.kind === "close" ? '<br><span class="small mute" dir="auto">≈ ' + esc(o.name) + '</span>' : '') + '</span><span class="mvb"><span class="good">−' + m(key === "rb" ? r.move_rb : r.move) + '</span>' + (canMove ? '<button class="mvbtn" type="button" data-mv="' + esc(id) + '" data-to="' + key + '">Move to ' + esc(btn) + '</button>' : '') + '</span></li>'; });
+        s += '</ul><div class="small mute" style="margin-top:6px">Online order: ' + m(rc.online_before) + ' → ' + m(rc.online_after) + '</div>';
+        (rc.warn || []).forEach(function(w){ s += '<div class="warnline">' + esc(w) + '</div>'; });
+        if (canMove && rc.move.length) s += '<button class="mvall" type="button" data-all="' + key + '">Move all ' + rc.move.length + ' to ' + esc(btn) + '</button>';
+        s += '</div>';
+      }
+      return s;
+    }
+    if (rec.move.length) h += recCard(rec, "branch", "A · Yochananof branch items", "Yochananof Mishor Adumim", "Yochananof branch", "");
+    else if (d.sources.branch.ok) h += '<div class="card"><h2>A · Yochananof branch items</h2>Nothing is cheaper at the Yochananof branch than online.</div>';
+    if (rr.move.length) h += recCard(rr, "rb", "B · Rami Levy branch items", rbName, "Rami Levy branch", "rlrec");
+    else if (d.sources.rb && d.sources.rb.ok) h += '<div class="card"><h2>B · Rami Levy branch items</h2>Nothing is cheaper at ' + esc(rbName) + ' than online.</div>';
+    else if (d.sources.rb) h += '<div class="card"><h2>Rami Levy branch</h2><span class="mute">n/a — ' + esc(d.sources.rb.error || "price list unavailable") + '</span></div>';
+    // 2) Rami Levy
+    var rl = d.rl, mc = rl.match || {};
+    if (d.sources.rl.ok && rl.total != null) {
+      var diff = rl.total - rl.y_same_total;
+      h += '<div class="card"><h2>Rami Levy delivered</h2><div class="big">' + m(rl.total) + '</div>'
+        + '<div class="small mute">' + m(rl.items) + ' items + ' + m(rl.fee) + ' delivery' + (rl.min_order ? ' (minimum ' + m(rl.min_order) + ')' : ', no minimum') + '</div>'
+        + '<div style="margin-top:6px">Yochananof online for the same ' + rl.n + ' items: <b>' + m(rl.y_same_total) + '</b>' + (rl.y_same_total > rl.y_same_items ? ' <span class="small mute">(incl. ₪15 service fee)</span>' : '') + '</div>'
+        + '<div style="margin-top:4px" class="' + (diff < 0 ? "good" : "") + '"><b>' + (diff < 0 ? "Rami Levy is " + m(-diff) + " cheaper" : "Yochananof is " + m(diff) + " cheaper") + '</b></div>'
+        + '<div class="small mute" style="margin-top:6px">' + (mc.exact || 0) + ' same barcode · ' + (mc.same || 0) + ' same produce · ' + (mc.close || 0) + ' closest match · ' + (mc.none || 0) + ' not found' + (rl.n < rl.of ? ' (left out of both totals)' : '') + '</div></div>';
+    } else {
+      h += '<div class="card"><h2>Rami Levy delivered</h2><span class="mute">n/a — ' + esc(d.sources.rl.error || "price list unavailable") + '</span></div>';
+    }
+    // 3) table (v3.19: green = cheaper than online within each scenario; online green when neither branch beats it)
+    h += '<div class="tbl"><div class="th"><span style="text-align:left">Item</span><span>Yoch. online</span><span>Yoch. branch</span><span>RL branch</span><span>RL online</span></div>';
+    rows.forEach(function(r){
+      var tags = "";
+      if (r.move) tags += '<span class="tag t-move">A: Yochananof branch · save ' + m(r.move) + '</span>';
+      if (r.move_rb) tags += '<span class="tag t-rb">B: Rami Levy branch · save ' + m(r.move_rb) + '</span>';
+      if (r.branch && r.branch.promo) tags += '<span class="tag t-promo" dir="auto">Yoch. branch sale: ' + esc(r.branch.promo.desc) + (r.branch.promo.applied ? "" : " (buy " + r.branch.promo.minQty + ")") + '</span>';
+      if (r.rb && r.rb.kind === "close") tags += '<span class="tag t-sub" dir="auto">RL branch closest match: ' + esc(r.rb.name) + (r.rb.scaled ? " · priced for the same weight" : "") + '</span>';
+      else if (r.rb && r.rb.kind === "none") tags += '<span class="tag t-sub">RL branch: no match</span>';
+      if (r.rb && r.rb.promo && r.rb.promo.applied) tags += '<span class="tag t-promo" dir="auto">RL branch sale: ' + esc(r.rb.promo.desc) + '</span>';
+      if (r.rl && r.rl.kind === "close" && !(r.rb && r.rb.kind === "close" && r.rb.code === r.rl.code)) tags += '<span class="tag t-sub" dir="auto">RL online closest match: ' + esc(r.rl.name) + (r.rl.scaled ? " · priced for the same weight" : "") + '</span>';
+      else if (r.rl && r.rl.kind === "none") tags += '<span class="tag t-sub">RL online: no match</span>';
+      if (r.rl && r.rl.promo && r.rl.promo.applied) tags += '<span class="tag t-promo" dir="auto">RL online sale: ' + esc(r.rl.promo.desc) + '</span>';
+      if (r.note) tags += '<span class="tag t-sub">' + esc(r.note) + '</span>';
+      var nb = [r.online, r.branch, r.rb, r.rl].filter(function(o){ return o && o.total != null; }).length;
+      h += '<div class="tr"><div class="nm"><b><bdi>' + esc(r.line) + '</bdi></b>' + (r.product && r.product !== r.line ? '<span class="pn"><bdi>' + esc(r.product) + '</bdi></span>' : '') + '<span class="q" dir="ltr">' + q(r) + '</span><div>' + tags + '</div></div>'
+        + cell(r.online, nb > 1 && r.best_a !== "branch" && r.best_b !== "rb") + cell(r.branch, r.best_a === "branch") + cell(r.rb, r.best_b === "rb") + cell(r.rl, false) + '</div>';
+    });
+    h += '</div>';
+    // 4) sources
+    var s = d.sources;
+    h += '<div class="foot">Totals are for your quantities (small grey = price per unit or per kg; green = cheaper: each branch against Yochananof online; Rami Levy online is for reference). '
+      + '<b>Yoch. online</b>: Yochananof online prices the app uses (catalog of ' + esc(s.online.date) + '). '
+      + '<b>Yoch. branch</b>: ' + (s.branch.ok ? 'Yochananof Mishor Adumim branch price list, published ' + esc((s.branch.file.match(/-(\d{8})-/) || [,""])[1].replace(/(\d{4})(\d\d)(\d\d)/, "$3.$2")) : '<span class="err">n/a — ' + esc(s.branch.error) + '</span>') + '. '
+      + '<b>RL branch</b>: ' + (s.rb && s.rb.ok ? esc(s.rb.name) + ' price list (store ' + esc(s.rb.store) + '), published ' + esc((s.rb.file.match(/-(\d{8})-/) || [,""])[1].replace(/(\d{4})(\d\d)(\d\d)/, "$3.$2")) : '<span class="err">n/a — ' + esc(s.rb ? s.rb.error : "") + '</span>') + '. '
+      + '<b>RL online</b>: ' + (s.rl.ok ? 'Rami Levy online store price list (delivers to Mitzpe Yericho), published ' + esc((s.rl.file.match(/-(\d{8})/) || [,""])[1].replace(/(\d{4})(\d\d)(\d\d)/, "$3.$2")) : '<span class="err">n/a — ' + esc(s.rl.error) + '</span>') + '. '
+      + 'Sales for all customers are counted when your quantity qualifies; club and coupon deals are not. '
+      + (s.branch.error && s.branch.ok ? '<br><span class="err">Branch refresh failed (' + esc(s.branch.error) + '), showing the last copy.</span>' : '')
+      + (s.rb && s.rb.error && s.rb.ok ? '<br><span class="err">Rami Levy branch refresh failed (' + esc(s.rb.error) + '), showing the last copy.</span>' : '')
+      + (s.rl.error && s.rl.ok ? '<br><span class="err">Rami Levy refresh failed (' + esc(s.rl.error) + '), showing the last copy.</span>' : '')
+      + '</div><button id="refresh" class="btn" type="button">↻ Refresh prices</button>';
+    out.innerHTML = h;
+    lastData = d; blink(d.branch_list, d.branch_list_rl, rbName);
+    document.getElementById("refresh").onclick = function(){ load(true); };
+    Array.prototype.forEach.call(out.querySelectorAll("[data-mv]"), function(b){ b.onclick = function(){ move([b.getAttribute("data-mv")], b, b.getAttribute("data-to")); }; });
+    Array.prototype.forEach.call(out.querySelectorAll("[data-all]"), function(b){ var k = b.getAttribute("data-all"); b.onclick = function(){ move((k === "rb" ? rr : rec).move.slice(), b, k); }; });
+  }
+  var lastData = null, toastT = 0, lastTo = null;
+  function blink(b, b2){   // v3.17: links to the branch lists in the app (v3.18: Yochananof branch + Rami Levy branch)
+    var w = document.getElementById("blWrap"), s = "";
+    if (b) s += '<a class="card blink" href="/?list=' + encodeURIComponent(LIST) + '&branch=1"><span>🛍 Open Yochananof branch list<span class="badge">' + b.n + '</span></span><span class="good">' + (b.n ? m(b.total) : '') + ' ›</span></a>';
+    if (b2) s += '<a class="card blink rlb" href="/?list=' + encodeURIComponent(LIST) + '&branch=rl"><span>🛒 Open Rami Levy branch list<span class="badge">' + b2.n + '</span></span><span class="good">' + (b2.n ? m(b2.total) : '') + ' ›</span></a>';
+    // v3.19: he does ONE branch — a gentle note when he moves to one while the other list still has items
+    if (lastTo && b && b.n && b2 && b2.n) { var other = lastTo === "rb" ? b : b2; s += '<div class="card onenote">You said you\'d only do one branch — the other list has ' + other.n + ' item' + (other.n === 1 ? '' : 's') + '.</div>'; }
+    w.innerHTML = s;
+  }
+  function toast(text, undoIds){
+    var t = document.getElementById("toast"); document.getElementById("toastText").textContent = text;
+    var u = document.getElementById("toastUndo"); u.hidden = !undoIds;
+    u.onclick = function(){ t.hidden = true; post({ act: "undo", ids: undoIds }).then(function(){ load(false, true); }); };
+    t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function(){ t.hidden = true; }, undoIds ? 6000 : 2500);
+  }
+  function post(body){
+    return fetch("/api/branch/" + encodeURIComponent(LIST), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), cache: "no-store" })
+      .then(function(r){ return r.json(); }).then(function(j){ if (!j.ok) throw new Error(j.detail || j.error || "failed"); return j; });
+  }
+  function move(ids, btn, to){   // to: "branch" (Yochananof branch) | "rb" (Rami Levy branch)
+    var rb = to === "rb", key = rb ? "rb" : "branch", nm = rb ? "Rami Levy branch" : "Yochananof branch";
+    var byId = {}; (lastData && lastData.rows || []).forEach(function(r){ byId[r.id] = r; });
+    var items = ids.map(function(id){ var r = byId[id] || {}, o = r[key]; return { id: id, price: o ? o.price : null, total: o ? o.total : null }; });
+    if (btn) { btn.disabled = true; btn.textContent = "Moving…"; }
+    post({ act: "move", store: rb ? "rl" : "", items: items }).then(function(j){
+      var n = j.done.length; if (n) lastTo = key;
+      toast(n ? (n === 1 ? "“" + ((byId[j.done[0]] || {}).line || "Item") + "” moved to the " + nm + " list" : n + " items moved to the " + nm + " list") : "Already moved", n ? j.done : null);
+      load(false, true);
+    }).catch(function(e){ if (btn) { btn.disabled = false; btn.textContent = "Try again"; } toast("Couldn't move it (" + e.message + ")"); });
+  }
+  function load(refresh, quiet){
+    if (!quiet) out.innerHTML = '<div class="load"><span class="spin"></span>' + (refresh ? "Refreshing prices…" : "Getting today's prices…") + '</div>';
+    fetch("/api/compare/" + encodeURIComponent(LIST) + "?which=" + which + (refresh ? "&refresh=1" : ""), { cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (!d.ok) throw new Error(d.detail || d.message || "failed"); render(d); })
+      .catch(function(e){ out.innerHTML = '<div class="card err">Couldn\'t compare right now (' + esc(e.message) + '). <button class="btn" type="button" onclick="location.reload()">Try again</button></div>'; });
+  }
+  document.getElementById("wActive").onclick = function(){ which = "active"; seg(); load(false); };
+  document.getElementById("wLast").onclick = function(){ which = "last"; seg(); load(false); };
+  seg(); load(false);
+})();
+</script>
+</body>
+</html>
